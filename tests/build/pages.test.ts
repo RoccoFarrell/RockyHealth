@@ -28,7 +28,11 @@ function htmlFiles(dir: string): string[] {
 		.map((d) => relative(dir, join(d.parentPath, d.name)));
 }
 
+// Accepts both of Google's GTM install formats:
+//  - current (Oct 2026+): <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-…">
+//  - legacy inline loader: (function(w,d,s,l,i){…})(window,document,'script','dataLayer','GTM-…')
 const gtmHeadId = (html: string) =>
+	html.match(/<script[^>]*src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=(GTM-[A-Z0-9]+)"/)?.[1] ??
 	html.match(/googletagmanager\.com\/gtm\.js[\s\S]*?\}\)\(window,document,'script','dataLayer','(GTM-[A-Z0-9]+)'\)/)?.[1];
 const gtmNoscriptId = (html: string) =>
 	html.match(/googletagmanager\.com\/ns\.html\?id=(GTM-[A-Z0-9]+)/)?.[1];
@@ -52,13 +56,16 @@ describe('built pages', () => {
 			expect(html.indexOf('<script')).toBeLessThan(html.indexOf('</head>'));
 		});
 
-		it('has the GTM noscript iframe immediately after <body>', () => {
-			expect(html).toMatch(/<body[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*<noscript><iframe src="https:\/\/www\.googletagmanager\.com\/ns\.html\?id=GTM-/);
+		it('has a GTM container ID in the head snippet', () => {
+			expect(gtmHeadId(html)).toBeDefined();
 		});
 
-		it('uses the same container ID in head and noscript', () => {
-			expect(gtmHeadId(html)).toBeDefined();
-			expect(gtmHeadId(html)).toBe(gtmNoscriptId(html));
+		// Google's current snippet drops the <noscript> iframe; if it's kept, it must be
+		// right after <body> and use the same container ID.
+		it('places any GTM noscript iframe right after <body> with the same ID', () => {
+			if (!gtmNoscriptId(html)) return expect(html).not.toContain('ns.html?id=');
+			expect(html).toMatch(/<body[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*<noscript><iframe src="https:\/\/www\.googletagmanager\.com\/ns\.html\?id=GTM-/);
+			expect(gtmNoscriptId(html)).toBe(gtmHeadId(html));
 		});
 
 		it('has the robots noindex meta', () => {

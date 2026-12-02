@@ -19,7 +19,7 @@ GitHub Pages by GitHub Actions. Freshpaint loads only through GTM, the same way 
 
 | What | Where |
 |---|---|
-| **GTM container snippet** | `src/app.html`, the only place. Every page is rendered from this file. Replace `GTM-XXXXXXX` in **both** spots (head script + `<noscript>` iframe). |
+| **GTM container snippet** | `src/app.html`, the only place. Every page is rendered from this file. Uses Google's current GTM install snippet; paste the one GTM gives you here. |
 | Freshpaint env ID (site) | `src/lib/config.ts` → `FRESHPAINT_ENV_ID` |
 | Freshpaint env ID (script) | `.env` → copy `.env.example` to `.env` and fill in `FRESHPAINT_ENV_ID` (`.env` is gitignored) |
 | Device ID / consent readers | `src/lib/freshpaint.ts` |
@@ -38,7 +38,7 @@ npm run test:build   # builds the site, then checks every built page
 `npm run test:build` checks each prerendered page for:
 
 - the GTM head snippet as the first script
-- the `<noscript>` iframe right after `<body>`
+- any `<noscript>` iframe (optional in Google's current snippet) right after `<body>`
 - the same container ID everywhere
 - the robots `noindex` meta
 - no direct Freshpaint loading
@@ -53,7 +53,7 @@ Locally, with the placeholder GTM ID, the footer shows "Freshpaint not loaded af
 1. **GitHub:** create the repo and push `main`. Under **Settings → Pages**, set
    **Source: GitHub Actions**. (The site has a build step, so "deploy from branch" won't work.)
    `.github/workflows/deploy.yml` runs the tests, builds with `BASE_PATH=/<repo name>`, and deploys.
-2. **GTM:** create or choose your container and paste its ID into `src/app.html` (both spots). Add
+2. **GTM:** create or choose your container and paste its install snippet into `src/app.html`. Add
    Freshpaint's tag (Freshpaint's GTM template, or its snippet as a Custom HTML tag) firing on
    **All Pages**, then publish.
 3. **Freshpaint:** use a **test** environment. Put its env ID in `src/lib/config.ts` and `.env`.
