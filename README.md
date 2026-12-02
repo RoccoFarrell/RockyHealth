@@ -101,10 +101,10 @@ Every Freshpaint-specific assumption is marked in the code. To list them:
 grep -rn 'TODO(verify)' src scripts
 ```
 
-They cover:
+Consent is no longer a guess: it's read with the SDK's public `get_consent()` and
+`get_consent_categories()`, confirmed by reading the SDK source. The remaining items are:
 
 - the track endpoint (`https://api.perfalytics.com/track`)
 - the payload shape (env ID in `properties.token`, `time` in unix seconds)
 - how the device ID is read: `get_property('$device_id')`, then a `$device:`-prefixed
   `get_distinct_id()`, then the SDK's cookie or localStorage
-- where FPCM exposes the current consent (`get_property('$consent')`)

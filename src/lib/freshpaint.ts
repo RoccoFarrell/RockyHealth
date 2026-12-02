@@ -8,6 +8,8 @@ import { eventLog, type LogEntry } from './eventLog.svelte';
 export interface FpLike {
 	get_property?(key: string): unknown;
 	get_distinct_id?(): string;
+	get_consent?(): unknown;
+	get_consent_categories?(): unknown;
 	track?(name: string, props?: object): void;
 }
 
@@ -79,14 +81,26 @@ export function getDistinctId(fp: FpLike | undefined): string | null {
 	return nonEmpty(attempt(() => fp?.get_distinct_id?.()));
 }
 
+const nonEmptyObject = (v: unknown): Record<string, unknown> | null =>
+	v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0
+		? (v as Record<string, unknown>)
+		: null;
+
 /*
- * TODO(verify): where FPCM exposes the current consent choice. This guesses that it
- * is kept as the "$consent" super-property. Check in devtools after making a choice
- * in the FPCM banner.
+ * The current consent comes from the SDK's public getters. Verified by reading the SDK
+ * that perfalytics.com/static/js/freshpaint.js served on 2026-12-02:
+ *   get_consent()            → _consent_elections  (per-destination, becomes $consent)
+ *   get_consent_categories() → _consent_categories (per-category, becomes $consent_categories)
+ * Returns null until the visitor has made a consent election.
  */
 export function getConsentState(fp: FpLike | undefined): Record<string, unknown> | null {
-	const v = attempt(() => fp?.get_property?.('$consent'));
-	return v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+	const categories = nonEmptyObject(attempt(() => fp?.get_consent_categories?.()));
+	const consent = nonEmptyObject(attempt(() => fp?.get_consent?.()));
+	if (!categories && !consent) return null;
+	return {
+		...(categories && { $consent_categories: categories }),
+		...(consent && { $consent: consent })
+	};
 }
 
 /**

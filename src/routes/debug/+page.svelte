@@ -157,7 +157,7 @@
 		{:else if consent}
 			<pre>{JSON.stringify(consent, null, 2)}</pre>
 		{:else}
-			<p class="muted">Not readable from the SDK.</p>
+			<p class="muted">No consent choice recorded yet. Answer the Freshpaint banner.</p>
 		{/if}
 		<p class="muted small">
 			Read-only, refreshed every 2s. Change consent with Freshpaint's own consent button on the

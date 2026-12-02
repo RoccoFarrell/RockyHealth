@@ -73,12 +73,32 @@ describe('getDistinctId / getConsentState', () => {
 		expect(getDistinctId(undefined)).toBeNull();
 	});
 
-	it('reads $consent object or null', () => {
-		expect(getConsentState({ get_property: () => ({ marketing: true }) })).toEqual({
-			marketing: true
+	it('reads consent from the SDK consent getters', () => {
+		const fp: FpLike = {
+			get_consent: () => ({ 'Google Ads': false, Mixpanel: true }),
+			get_consent_categories: () => ({ marketing: false, analytics: true })
+		};
+		expect(getConsentState(fp)).toEqual({
+			$consent_categories: { marketing: false, analytics: true },
+			$consent: { 'Google Ads': false, Mixpanel: true }
 		});
-		expect(getConsentState({ get_property: () => 'nope' })).toBeNull();
+	});
+
+	it('returns null before any consent election (empty or missing getters)', () => {
+		expect(getConsentState({ get_consent: () => ({}), get_consent_categories: () => ({}) })).toBeNull();
+		expect(getConsentState({ get_consent: () => undefined })).toBeNull();
+		expect(getConsentState({})).toBeNull();
 		expect(getConsentState(undefined)).toBeNull();
+	});
+
+	it('survives getters that throw', () => {
+		const fp: FpLike = {
+			get_consent: () => {
+				throw new Error('boom');
+			},
+			get_consent_categories: () => ({ marketing: true })
+		};
+		expect(getConsentState(fp)).toEqual({ $consent_categories: { marketing: true } });
 	});
 });
 

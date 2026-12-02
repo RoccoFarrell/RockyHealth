@@ -31,7 +31,7 @@
 		<span>{message}</span>
 	{:else}
 		<span>Device ID: <code>{deviceId}</code></span>
-		<span>Consent: <code>{consent ? JSON.stringify(consent) : 'not readable'}</code></span>
+		<span>Consent: <code>{consent?.$consent_categories ? JSON.stringify(consent.$consent_categories) : 'no choice yet'}</code></span>
 	{/if}
 	<a href={resolve('/debug')}>Debug console →</a>
 </div>
